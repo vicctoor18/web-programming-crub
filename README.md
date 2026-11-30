@@ -68,6 +68,8 @@ sudo -u postgres psql -c "CREATE ROLE crud_app LOGIN PASSWORD 'crud_app' CREATED
 sudo -u postgres psql -c "CREATE DATABASE crud_app OWNER crud_app;"
 ```
 
+Alternatively, run `bash server/prisma/setup-db.sh`, which does the same and can be run again safely.
+
 `CREATEDB` is needed because `prisma migrate dev` creates a temporary shadow database.
 
 ## Environment variables
