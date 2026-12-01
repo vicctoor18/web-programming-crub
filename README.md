@@ -3,7 +3,7 @@
 A full-stack web application where authenticated users create, read, update and delete their own tasks.
 Each task can belong to one of the user's categories.
 
-> Status: **stage 1** (project setup, database, Prisma schema and seed). See [Roadmap](#roadmap).
+> Status: **stage 2** (REST API with CRUD endpoints and validation). See [Roadmap](#roadmap).
 
 ## Tech stack
 
@@ -121,8 +121,55 @@ In development, Vite forwards `/api` and `/auth` to the API, so the browser sees
 | Method | Endpoint | Description | Auth |
 | --- | --- | --- | --- |
 | GET | `/api/health` | API and database status | No |
+| GET | `/api/items` | List the current user's tasks (pagination, search, filters, sorting) | Yes |
+| GET | `/api/items/:id` | Get one task | Yes |
+| POST | `/api/items` | Create a task | Yes |
+| PUT | `/api/items/:id` | Replace a task's editable fields (`title` required) | Yes |
+| PATCH | `/api/items/:id` | Update only the fields sent | Yes |
+| DELETE | `/api/items/:id` | Delete a task | Yes |
 
-The full CRUD API (`/api/items`) is added in stage 2.
+> Until stage 3 (Auth.js), protected routes act as `demo@example.com` (see `server/src/middleware/requireUser.ts`).
+
+**Query parameters of `GET /api/items`:**
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `page` | `1` | Page number (1-based) |
+| `pageSize` | `10` | Items per page (1–50) |
+| `search` | — | Case-insensitive search in the title |
+| `status` | — | `TODO`, `IN_PROGRESS` or `DONE` |
+| `categoryId` | — | Only tasks of this category |
+| `sortBy` | `createdAt` | `createdAt`, `updatedAt`, `title`, `dueDate` or `status` |
+| `order` | `desc` | `asc` or `desc` |
+
+Response: `{ "data": [...], "page": 1, "pageSize": 10, "total": 12, "totalPages": 2 }`. Each task includes its `category` (`id`, `name`, `color`) or `null`.
+
+**Body of `POST` / `PUT` / `PATCH`:**
+
+```json
+{
+  "title": "Finish the report",
+  "description": "Optional, max 2000 characters (or null)",
+  "status": "TODO",
+  "dueDate": "2026-12-08",
+  "categoryId": "id of one of your categories (or null)"
+}
+```
+
+Only these fields are accepted: any other key (for example `userId`) is rejected with 400, which prevents mass assignment.
+
+**Status codes and errors.** Errors are always JSON: `{ "error": "message" }`. Validation errors add `details: [{ field, message }]`.
+
+| Code | When |
+| --- | --- |
+| 200 | Successful read or update |
+| 201 | Task created |
+| 204 | Task deleted (empty body) |
+| 400 | Invalid body or query, malformed JSON, or a `categoryId` that is not yours |
+| 401 | No valid session (stage 3) |
+| 403 | The task belongs to another user |
+| 404 | The task or the route does not exist |
+| 500 | Unexpected server error |
 
 ## Scripts
 
@@ -136,7 +183,7 @@ The full CRUD API (`/api/items`) is added in stage 2.
 ## Roadmap
 
 - [x] 1. Project setup, database connection, Prisma schema, seed
-- [ ] 2. Express API with CRUD endpoints and validation
+- [x] 2. Express API with CRUD endpoints and validation
 - [ ] 3. Auth.js integration and route protection
 - [ ] 4. React app: routing, sign-in, list and detail pages
 - [ ] 5. Create/edit/delete forms, search, sorting, pagination
