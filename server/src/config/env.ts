@@ -9,5 +9,6 @@ function required(name: string): string {
 export const env = {
   port: Number(process.env.PORT ?? 4000),
   databaseUrl: required('DATABASE_URL'),
+  authSecret: required('AUTH_SECRET'),
   clientUrl: process.env.CLIENT_URL ?? 'http://localhost:5173',
 };

@@ -7,15 +7,15 @@ Each task can belong to one of the user's categories.
 
 ## Tech stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React + Vite + TypeScript, React Router |
-| Backend | Node.js + Express 5 + TypeScript |
-| Database | **PostgreSQL** |
-| ORM | Prisma (Prisma Migrate) |
+| Layer          | Technology                                                     |
+| -------------- | -------------------------------------------------------------- |
+| Frontend       | React + Vite + TypeScript, React Router                        |
+| Backend        | Node.js + Express 5 + TypeScript                               |
+| Database       | **PostgreSQL**                                                 |
+| ORM            | Prisma (Prisma Migrate)                                        |
 | Authentication | Auth.js (`@auth/express`), email + password hashed with bcrypt |
-| Validation | Zod |
-| Code quality | ESLint + Prettier |
+| Validation     | Zod                                                            |
+| Code quality   | ESLint + Prettier                                              |
 
 ## Project structure
 
@@ -80,12 +80,12 @@ Copy the example file into the server folder and fill it in:
 cp .env.example server/.env
 ```
 
-| Variable | Description |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string used by Prisma |
-| `AUTH_SECRET` | Secret used by Auth.js to sign sessions (`openssl rand -base64 33`) |
-| `CLIENT_URL` | Origin of the React app, used for CORS (default `http://localhost:5173`) |
-| `PORT` | API port (default `4000`) |
+| Variable       | Description                                                              |
+| -------------- | ------------------------------------------------------------------------ |
+| `DATABASE_URL` | PostgreSQL connection string used by Prisma                              |
+| `AUTH_SECRET`  | Secret used by Auth.js to sign sessions (`openssl rand -base64 33`)      |
+| `CLIENT_URL`   | Origin of the React app, used for CORS (default `http://localhost:5173`) |
+| `PORT`         | API port (default `4000`)                                                |
 
 Secrets are never committed: `.env` is in `.gitignore`.
 
@@ -99,10 +99,10 @@ npm run db:seed      # demo data
 
 The seed creates two demo users (password `demo1234`), each with 3 categories:
 
-| Email | Tasks |
-| --- | --- |
-| `demo@example.com` | 12 |
-| `second@example.com` | 3 |
+| Email                | Tasks |
+| -------------------- | ----- |
+| `demo@example.com`   | 12    |
+| `second@example.com` | 3     |
 
 ## Running the app
 
@@ -118,29 +118,38 @@ In development, Vite forwards `/api` and `/auth` to the API, so the browser sees
 
 ## API endpoints
 
-| Method | Endpoint | Description | Auth |
-| --- | --- | --- | --- |
-| GET | `/api/health` | API and database status | No |
-| GET | `/api/items` | List the current user's tasks (pagination, search, filters, sorting) | Yes |
-| GET | `/api/items/:id` | Get one task | Yes |
-| POST | `/api/items` | Create a task | Yes |
-| PUT | `/api/items/:id` | Replace a task's editable fields (`title` required) | Yes |
-| PATCH | `/api/items/:id` | Update only the fields sent | Yes |
-| DELETE | `/api/items/:id` | Delete a task | Yes |
+| Method | Endpoint         | Description                                                          | Auth |
+| ------ | ---------------- | -------------------------------------------------------------------- | ---- |
+| GET    | `/api/health`    | API and database status                                              | No   |
+| GET    | `/api/items`     | List the current user's tasks (pagination, search, filters, sorting) | Yes  |
+| GET    | `/api/items/:id` | Get one task                                                         | Yes  |
+| POST   | `/api/items`     | Create a task                                                        | Yes  |
+| PUT    | `/api/items/:id` | Replace a task's editable fields (`title` required)                  | Yes  |
+| PATCH  | `/api/items/:id` | Update only the fields sent                                          | Yes  |
+| DELETE | `/api/items/:id` | Delete a task                                                        | Yes  |
 
-> Until stage 3 (Auth.js), protected routes act as `demo@example.com` (see `server/src/middleware/requireUser.ts`).
+**Authentication (Auth.js, mounted at `/auth`).** Sessions are JWTs stored in an HttpOnly cookie (the Credentials provider requires the JWT strategy). Protected routes check the session with `getSession` in `server/src/middleware/requireUser.ts`.
+
+| Method | Endpoint                     | Description                                                                     |
+| ------ | ---------------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/auth/csrf`                 | CSRF token required by the POST endpoints below                                 |
+| POST   | `/auth/callback/credentials` | Sign in (form fields: `csrfToken`, `email`, `password`, optional `callbackUrl`) |
+| GET    | `/auth/session`              | Current session (`{ user: { id, name, email } , expires }`) or `null`           |
+| POST   | `/auth/signout`              | Sign out (form field: `csrfToken`)                                              |
+
+After sign-in, Auth.js redirects to `callbackUrl` only if it points to the API or to `CLIENT_URL`. Wrong credentials redirect with `?error=CredentialsSignin`.
 
 **Query parameters of `GET /api/items`:**
 
-| Parameter | Default | Description |
-| --- | --- | --- |
-| `page` | `1` | Page number (1-based) |
-| `pageSize` | `10` | Items per page (1–50) |
-| `search` | — | Case-insensitive search in the title |
-| `status` | — | `TODO`, `IN_PROGRESS` or `DONE` |
-| `categoryId` | — | Only tasks of this category |
-| `sortBy` | `createdAt` | `createdAt`, `updatedAt`, `title`, `dueDate` or `status` |
-| `order` | `desc` | `asc` or `desc` |
+| Parameter    | Default     | Description                                              |
+| ------------ | ----------- | -------------------------------------------------------- |
+| `page`       | `1`         | Page number (1-based)                                    |
+| `pageSize`   | `10`        | Items per page (1–50)                                    |
+| `search`     | —           | Case-insensitive search in the title                     |
+| `status`     | —           | `TODO`, `IN_PROGRESS` or `DONE`                          |
+| `categoryId` | —           | Only tasks of this category                              |
+| `sortBy`     | `createdAt` | `createdAt`, `updatedAt`, `title`, `dueDate` or `status` |
+| `order`      | `desc`      | `asc` or `desc`                                          |
 
 Response: `{ "data": [...], "page": 1, "pageSize": 10, "total": 12, "totalPages": 2 }`. Each task includes its `category` (`id`, `name`, `color`) or `null`.
 
@@ -160,31 +169,31 @@ Only these fields are accepted: any other key (for example `userId`) is rejected
 
 **Status codes and errors.** Errors are always JSON: `{ "error": "message" }`. Validation errors add `details: [{ field, message }]`.
 
-| Code | When |
-| --- | --- |
-| 200 | Successful read or update |
-| 201 | Task created |
-| 204 | Task deleted (empty body) |
-| 400 | Invalid body or query, malformed JSON, or a `categoryId` that is not yours |
-| 401 | No valid session (stage 3) |
-| 403 | The task belongs to another user |
-| 404 | The task or the route does not exist |
-| 500 | Unexpected server error |
+| Code | When                                                                       |
+| ---- | -------------------------------------------------------------------------- |
+| 200  | Successful read or update                                                  |
+| 201  | Task created                                                               |
+| 204  | Task deleted (empty body)                                                  |
+| 400  | Invalid body or query, malformed JSON, or a `categoryId` that is not yours |
+| 401  | No valid session                                                           |
+| 403  | The task belongs to another user                                           |
+| 404  | The task or the route does not exist                                       |
+| 500  | Unexpected server error                                                    |
 
 ## Scripts
 
-| Folder | Script | Description |
-| --- | --- | --- |
-| server | `npm run dev` | Start the API with reload |
-| server | `npm run db:migrate` / `db:seed` / `db:studio` | Prisma |
-| server, client | `npm run lint` / `npm run format` | ESLint / Prettier |
-| client | `npm run dev` / `npm run build` | Vite |
+| Folder         | Script                                         | Description               |
+| -------------- | ---------------------------------------------- | ------------------------- |
+| server         | `npm run dev`                                  | Start the API with reload |
+| server         | `npm run db:migrate` / `db:seed` / `db:studio` | Prisma                    |
+| server, client | `npm run lint` / `npm run format`              | ESLint / Prettier         |
+| client         | `npm run dev` / `npm run build`                | Vite                      |
 
 ## Roadmap
 
 - [x] 1. Project setup, database connection, Prisma schema, seed
 - [x] 2. Express API with CRUD endpoints and validation
-- [ ] 3. Auth.js integration and route protection
+- [x] 3. Auth.js integration and route protection
 - [ ] 4. React app: routing, sign-in, list and detail pages
 - [ ] 5. Create/edit/delete forms, search, sorting, pagination
 - [ ] 6. Polish, error handling, documentation
