@@ -179,3 +179,88 @@ textarea {
 .meta dd {
   margin: 0;
 }
+
+.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.btn-danger {
+  background: #dc2626;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.form-row > label {
+  flex: 1 1 200px;
+}
+
+/* List toolbar and pagination */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1 1 280px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Confirmation dialog */
+.dialog {
+  border: none;
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: min(420px, calc(100vw - 2rem));
+}
+
+.dialog::backdrop {
+  background: rgb(15 23 42 / 0.4);
+}
+
+.dialog h2 {
+  margin-top: 0;
+}

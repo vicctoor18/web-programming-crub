@@ -1,18 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getTask, type Task } from '../api/items';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { deleteTask, getTask, type Task } from '../api/items';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { StatusBadge } from '../components/StatusBadge';
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString();
 
 export function TaskDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [task, setTask] = useState<Task | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     getTask(id!).then(setTask, (e: Error) => setError(e.message));
   }, [id]);
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteTask(id!);
+      navigate('/tasks', { replace: true });
+    } catch (e) {
+      setError((e as Error).message);
+      setConfirming(false);
+      setDeleting(false);
+    }
+  }
 
   if (error)
     return (
@@ -47,7 +63,24 @@ export function TaskDetailPage() {
           <dt>Updated</dt>
           <dd>{formatDate(task.updatedAt)}</dd>
         </dl>
+        <div className="actions">
+          <Link to={`/tasks/${task.id}/edit`} className="btn">
+            Edit
+          </Link>
+          <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
+            Delete
+          </button>
+        </div>
       </article>
+      <ConfirmDialog
+        open={confirming}
+        title="Delete task?"
+        message={`"${task.title}" will be permanently deleted.`}
+        confirmLabel="Delete"
+        busy={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirming(false)}
+      />
     </>
   );
 }
